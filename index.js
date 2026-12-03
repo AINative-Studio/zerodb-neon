@@ -15,7 +15,15 @@ const ZERODB_API_BASE = 'https://api.ainative.studio';
 const INSTANT_DB_ENDPOINT = `${ZERODB_API_BASE}/api/v1/public/instant-db`;
 const POSTGRES_QUERY_ENDPOINT = (projectId) =>
   `${ZERODB_API_BASE}/v1/zerodb/${projectId}/postgres/query`;
-const HOOKS_ENDPOINT = `${ZERODB_API_BASE}/api/v1/zerodb/hooks`;
+// The hooks route is /api/v1/hooks/ — WITH the trailing slash.
+// /api/v1/zerodb/hooks does not exist: anything under /api/v1/zerodb/ returns
+// 405 regardless (a nonsense sibling returns the same), so that 405 is not
+// evidence of a route. /api/v1/hooks/ returns 401, meaning it resolved to a
+// handler that demanded auth. core#11346 makes the server accept both
+// spellings with the slashless form canonical, but it is not yet promoted to
+// production, where /api/v1/hooks still 404s — so the slash form is the one
+// that works on both today. Refs #2
+const HOOKS_ENDPOINT = `${ZERODB_API_BASE}/api/v1/hooks/`;
 
 // ---------------------------------------------------------------------------
 // Helpers
